@@ -1,0 +1,38 @@
+{{define "layout"}}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>{{.Title}} - Учёт трат</title>
+ <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+ <header>
+  <h1>Учёт трат</h1>
+  <nav>
+    {{if .LoggedIn}}
+        <a href="/">Список трат</a>
+        <a href="/add">Добавить трату</a>
+        <a href="/stats">Статистика</a> <!-- НОВАЯ ССЫЛКА -->
+        <span class="user-email">{{.UserEmail}}</span>
+        <form method="POST" action="/logout" class="logout-form">
+            <button type="submit" class="logout-btn">Выйти</button>
+        </form>
+    {{else}}
+        <a href="/login">Вход</a>
+        <a href="/register">Регистрация</a>
+    {{end}}
+</nav>
+ </header>
+
+ <main>
+  {{template "content" .}}
+ </main>
+
+ <footer>
+  <p>Учебное приложение на Go</p>
+ </footer>
+</body>
+</html>
+{{end}}
