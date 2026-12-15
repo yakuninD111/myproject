@@ -1,0 +1,79 @@
+{{define "content"}}
+<h2>{{.Title}}</h2>
+
+<!-- Подключаем Chart.js через CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="stats-container">
+    <div class="chart-box">
+        <h3>По категориям</h3>
+        <canvas id="categoryChart"></canvas>
+    </div>
+    <div class="chart-box">
+        <h3>По месяцам</h3>
+        <canvas id="monthChart"></canvas>
+    </div>
+</div>
+
+<script>
+    // Функция для безопасного получения данных
+    async function loadChart(endpoint, chartInstance) {
+        try {
+            const response = await fetch(endpoint);
+            if (!response.ok) throw new Error('Ошибка сети');
+            const data = await response.json();
+            
+            const labels = data.map(item => {
+                // Для месяцев форматируем "2023-10" в "Окт 2023" (опционально, можно оставить как есть)
+                return item.category_name || item.month;
+            });
+            const values = data.map(item => item.total_amount);
+
+            chartInstance.data.labels = labels;
+            chartInstance.data.datasets[0].data = values;
+            chartInstance.update();
+        } catch (error) {
+            console.error('Ошибка загрузки статистики:', error);
+        }
+    }
+
+    // 1. Круговая диаграмма (Категории)
+    const ctxCat = document.getElementById('categoryChart').getContext('2d');
+    const categoryChart = new Chart(ctxCat, {
+        type: 'doughnut',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Сумма',
+                data: [],
+                backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'],
+                borderWidth: 1
+            }]
+        },
+        options: { responsive: true }
+    });
+
+    // 2. Столбчатая диаграмма (Месяцы)
+    const ctxMonth = document.getElementById('monthChart').getContext('2d');
+    const monthChart = new Chart(ctxMonth, {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Сумма',
+                data: [],
+                backgroundColor: '#36A2EB',
+                borderWidth: 1
+            }]
+        },
+        options: { 
+            responsive: true,
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    // Загружаем данные при открытии страницы
+    loadChart('/api/stats/by-category', categoryChart);
+    loadChart('/api/stats/by-month', monthChart);
+</script>
+{{end}}
